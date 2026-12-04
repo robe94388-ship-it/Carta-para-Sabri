@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Sabri</title>
+  <style>
+    :root {
+      --bg-color: #f4f7f9;
+      --envelope-front: #dce7f2;
+      --envelope-back: #c4d6e8;
+      --envelope-flap: #b6cce2;
+      --caramel: #b5835a;
+      --soft-blue: #7ea1c4;
+      --card-bg: #ffffff;
+      --text-main: #2b3036;
+      --text-muted: #66707a;
+      --border-soft: #e3e8ed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    /* Vista inicial: Sobre cerrado */
+    .envelope-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      padding: 20px;
+      transition: opacity 0.4s ease;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 300px;
+      height: 195px;
+      background-color: var(--envelope-back);
+      border-radius: 8px;
+      box-shadow: 0 14px 32px rgba(43, 48, 54, 0.12);
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-screen:active .envelope-wrapper {
+      transform: scale(0.98);
+    }
+
+    .letter-preview {
+      position: absolute;
+      bottom: 10px;
+      left: 16px;
+      right: 16px;
+      height: 165px;
+      background-color: var(--card-bg);
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      transition: transform 0.5s ease;
+      z-index: 1;
+    }
+
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .envelope-pocket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--envelope-front) 50%, transparent 50%),
+                  linear-gradient(225deg, var(--envelope-front) 50%, transparent 50%);
+      opacity: 0.95;
+    }
+
+    .envelope-pocket::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-bottom: 108px solid #e6eff7;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 112px solid var(--envelope-flap);
+      transform-origin: top;
+      transition: transform 0.5s ease;
+      z-index: 3;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 46px;
+      height: 46px;
+      background: radial-gradient(circle at 30% 30%, #c6966e, var(--caramel));
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(156, 109, 71, 0.35), inset 0 0 0 3px rgba(255, 255, 255, 0.2);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff8f1;
+      font-family: 'Georgia', serif;
+      font-size: 1rem;
+      font-style: italic;
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope-label {
+      margin-top: 22px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .envelope-label span {
+      display: block;
+      font-family: 'Georgia', serif;
+      font-size: 1.15rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    /* Animación al abrir */
+    .open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    .open .wax-seal {
+      opacity: 0;
+    }
+
+    .open .letter-preview {
+      transform: translateY(-40px);
+    }
+
+    /* Vista de la carta */
+    .card {
+      background-color: var(--card-bg);
+      max-width: 560px;
+      width: 100%;
+      padding: 40px 32px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      border-top: 4px solid var(--soft-blue);
+      box-shadow: 0 10px 30px rgba(43, 48, 54, 0.06);
+      line-height: 1.75;
+      display: none;
+    }
+
+    .subtitle {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subtitle::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--border-soft);
+    }
+
+    .content p {
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+      color: var(--text-main);
+    }
+
+    .content p:last-child {
+      margin-bottom: 0;
+      color: var(--text-muted);
+      font-style: italic;
+      padding-top: 8px;
+    }
+
+    .divider {
+      width: 40px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--soft-blue), var(--caramel));
+      margin: 26px 0 20px;
+      border-radius: 2px;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 32px 22px;
+      }
+
+      .content p {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sobre cerrado -->
+  <div class="envelope-screen" id="envelopeScreen" onclick="abrirCarta()">
+    <div class="envelope-wrapper" id="envelope">
+      <div class="letter-preview"></div>
+      <div class="envelope-pocket"></div>
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">S</div>
+    </div>
+    <div class="envelope-label">
+      <span>Para Sabri</span>
+      Toca el sobre para abrir
+    </div>
+  </div>
+
+  <!-- Carta abierta -->
+  <main class="card" id="letterCard">
+    <div class="subtitle">Un detalle tranquilo</div>
+    
+    <div class="content">
+      <p>
+        Sabri, no quiero presionarte ni exigirte nada; solo no quedar en tus recuerdos con una mala imagen como ya te había dicho, porque en realidad no soy así.
+      </p>
+
+      <p>
+        Estaba cargando con mis propios líos y no supe apartarlos; en fin, no estuve a la altura, y hoy veo que cometí errores y que mereces mucho más.
+      </p>
+
+      <p>
+        A la vez, hubo muchas cosas buenas que nacieron de mí con sinceridad; no quisiera que se borrase lo lindo que también hubo. Más allá de mi comportamiento, nos llevábamos muy bien, nos reíamos un montón y la pasábamos súper.
+      </p>
+
+      <div class="divider"></div>
+
+      <p>
+        Respeto completamente tu decisión y te deseo lo mejor de verdad, porque te lo mereces.
+      </p>
+
+      <p>
+        Qué malo que aprendí demasiado tarde lo que me faltaba.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    var abierta = false;
+    function abrirCarta() {
+      if (abierta) return;
+      abierta = true;
+
+      var env = document.getElementById('envelope');
+      var screen = document.getElementById('envelopeScreen');
+      var card = document.getElementById('letterCard');
+
+      env.classList.add('open');
+
+      setTimeout(function() {
+        screen.style.display = 'none';
+        card.style.display = 'block';
+      }, 550);
+    }
+  </script>
+
+</body>
+</html>
